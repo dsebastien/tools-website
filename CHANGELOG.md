@@ -1,3 +1,8 @@
+## [3.16.0](https://github.com/dsebastien/tools-website/compare/3.15.0...3.16.0) (2026-12-15)
+
+### Features
+
+* **tools:** the pkm library is free ([a7adb16](https://github.com/dsebastien/tools-website/commit/a7adb16f0091608d52a563bc8f059246e4650c99))
 ## [3.15.0](https://github.com/dsebastien/tools-website/compare/3.14.0...3.15.0) (2026-10-28)
 
 ### Features
