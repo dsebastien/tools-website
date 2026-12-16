@@ -1,3 +1,9 @@
+## [3.17.2](https://github.com/dsebastien/tools-website/compare/3.17.1...3.17.2) (2026-12-16)
+
+### Bug Fixes
+
+* **ui:** give palette groups valid ids and tighten the key and pointer guards ([f94fd0a](https://github.com/dsebastien/tools-website/commit/f94fd0ac8642e62c2cae9300f7bfef6fb3c76e4a))
+* **ui:** stop the command palette from scrolling on its own ([cf52468](https://github.com/dsebastien/tools-website/commit/cf524688ab9e6a03400b4197f4b8a52067fd7b40)), closes [#4](https://github.com/dsebastien/tools-website/issues/4)
 ## [3.17.1](https://github.com/dsebastien/tools-website/compare/3.17.0...3.17.1) (2026-12-16)
 
 ### Bug Fixes
