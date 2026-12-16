@@ -144,6 +144,21 @@ describe('buildPaletteResults with a query', () => {
         expect(new Set(titles.slice(5))).toEqual(new Set(['Alpha', 'Beta']))
     })
 
+    test('header ids have no spaces, so they are valid DOM ids', () => {
+        const tools = [makeTool('notes', 'Notes')]
+        for (const query of ['', 'notes', 'filter', 'switch']) {
+            const headers = buildPaletteResults(query, tools, ['All', 'Obsidian']).rows.filter(
+                (row) => row.kind === 'header'
+            )
+            for (const header of headers) {
+                expect(header.id).toMatch(/^[\w-]+$/)
+            }
+        }
+        const ids = buildPaletteResults('', tools, ['All'])
+            .rows.filter((row) => row.kind === 'header')
+            .map((row) => row.id)
+        expect(ids).toEqual(['header-tools', 'header-actions', 'header-categories'])
+    })
     test('an exact title match ignores case and surrounding spaces', () => {
         const tools = [makeTool('sync', 'Notes Sync'), makeTool('notes', 'Notes')]
         expect(titlesOf(buildPaletteResults('  NOTES ', tools, []))).toEqual([

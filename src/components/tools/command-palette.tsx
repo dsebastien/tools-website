@@ -154,6 +154,8 @@ const CommandPaletteDialog: React.FC<CommandPaletteProps> = ({
     // Keyboard navigation. An Effect Event reads the current items and selection,
     // so the document listener below subscribes only once.
     const handleKeyDown = useEffectEvent((e: KeyboardEvent) => {
+        // Keys that belong to an open text composition (IME) are not for the palette
+        if (e.isComposing || e.keyCode === 229) return
         switch (e.key) {
             case 'ArrowDown':
                 e.preventDefault()
@@ -164,14 +166,14 @@ const CommandPaletteDialog: React.FC<CommandPaletteProps> = ({
                 if (selectedIndex > 0) moveSelection(selectedIndex - 1, true)
                 break
             case 'Enter': {
-                // Enter while a text composition (IME) is open confirms the composition
-                if (e.isComposing) break
                 // Enter on another control (the close button) belongs to that control.
                 // Everywhere else, also with the focus on the results, it runs the selection
                 if (
                     e.target !== inputRef.current &&
                     e.target instanceof Element &&
-                    e.target.closest('button, a[href], input, textarea, select')
+                    e.target.closest(
+                        'button, a[href], input, textarea, select, summary, [role="button"], [role="link"], [contenteditable="true"]'
+                    )
                 )
                     break
                 e.preventDefault()
@@ -340,7 +342,11 @@ const CommandItem: React.FC<CommandItemProps> = memo(
                     'group flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 transition-colors',
                     isSelected ? 'bg-secondary/20' : 'hover:bg-primary/5'
                 )}
-                onMouseMove={(e) => onPointerMove(itemIndex, e.clientX, e.clientY)}
+                onMouseMove={(e) => {
+                    // A browser can send a move event with no movement after a scroll
+                    if (e.movementX === 0 && e.movementY === 0) return
+                    onPointerMove(itemIndex, e.clientX, e.clientY)
+                }}
                 onClick={() => onActivate(item)}
                 role='option'
                 aria-selected={isSelected}
@@ -363,6 +369,8 @@ const CommandItem: React.FC<CommandItemProps> = memo(
                             }}
                             className='text-primary/40 hover:text-secondary rounded p-1.5 transition-colors'
                             title='View details'
+                            aria-label={`View details of ${item.title}`}
+                            tabIndex={-1}
                         >
                             <FaKeyboard className='h-4 w-4' />
                         </button>

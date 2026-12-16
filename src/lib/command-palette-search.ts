@@ -162,11 +162,17 @@ const matchTools = (tools: readonly Tool[], query: string): ToolPaletteItem[] =>
     return buckets.flat()
 }
 
-const appendGroup = (results: PaletteResults, label: string, items: readonly PaletteItem[]) => {
+const appendGroup = (
+    results: PaletteResults,
+    slug: string,
+    label: string,
+    items: readonly PaletteItem[]
+) => {
     if (items.length === 0) return
     results.rows.push({
         kind: 'header',
-        id: `header-${label}`,
+        // The id is used in the DOM (aria-labelledby): no spaces
+        id: `header-${slug}`,
         label,
         isFirst: results.rows.length === 0
     })
@@ -194,14 +200,14 @@ export function buildPaletteResults(
     const categoryItems = getCategoryItems(categories)
 
     if (!lowerQuery) {
-        appendGroup(results, 'Tools', getToolItems(tools))
-        appendGroup(results, 'Actions', ACTION_ITEMS)
-        appendGroup(results, 'Filter by Category', categoryItems)
+        appendGroup(results, 'tools', 'Tools', getToolItems(tools))
+        appendGroup(results, 'actions', 'Actions', ACTION_ITEMS)
+        appendGroup(results, 'categories', 'Filter by Category', categoryItems)
         return results
     }
 
-    appendGroup(results, 'Tools', matchTools(tools, lowerQuery))
-    appendGroup(results, 'Actions', search(ACTION_ITEMS, lowerQuery))
-    appendGroup(results, 'Filter by Category', search(categoryItems, lowerQuery))
+    appendGroup(results, 'tools', 'Tools', matchTools(tools, lowerQuery))
+    appendGroup(results, 'actions', 'Actions', search(ACTION_ITEMS, lowerQuery))
+    appendGroup(results, 'categories', 'Filter by Category', search(categoryItems, lowerQuery))
     return results
 }
