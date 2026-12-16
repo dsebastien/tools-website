@@ -1,3 +1,8 @@
+## [3.17.0](https://github.com/dsebastien/tools-website/compare/3.16.0...3.17.0) (2026-12-16)
+
+### Features
+
+* **tools:** replace the tools database by the pkm library vault ([0486a51](https://github.com/dsebastien/tools-website/commit/0486a51d962be36546b49b614e5d3af2e812f3ce))
 ## [3.16.0](https://github.com/dsebastien/tools-website/compare/3.15.0...3.16.0) (2026-12-15)
 
 ### Features
