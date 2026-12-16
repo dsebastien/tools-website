@@ -35,6 +35,10 @@ const result = await Bun.build({
     format: 'esm',
     splitting: true,
     minify: true,
+    // Without it, the bundle ships the development build of React, which is much slower
+    define: {
+        'process.env.NODE_ENV': JSON.stringify('production')
+    },
     sourcemap: 'external',
     naming: {
         entry: '[dir]/[name]-[hash].[ext]',
@@ -77,7 +81,8 @@ console.log('✅ HTML processed\n')
 // Step 4: Copy public directory
 if (fs.existsSync(PUBLIC_DIR)) {
     console.log('📁 Copying public directory...')
-    await $`cp -r ${PUBLIC_DIR}/* ${DIST_DIR}/`
+    // Node copy, not `cp`: the Bun shell has no `cp -r` on Windows
+    fs.cpSync(PUBLIC_DIR, DIST_DIR, { recursive: true })
     console.log('✅ Public files copied\n')
 }
 
