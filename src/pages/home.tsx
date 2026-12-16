@@ -117,6 +117,8 @@ const HomePage: React.FC = () => {
 
     // Command palette state
     const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false)
+    // Stable, so the memoized rows of the palette do not render again on each page render
+    const closeCommandPalette = useCallback(() => setIsCommandPaletteOpen(false), [])
 
     // Derive modal state from URL
     const selectedTool = useMemo(() => {
@@ -485,7 +487,7 @@ const HomePage: React.FC = () => {
             {/* Command Palette */}
             <CommandPalette
                 isOpen={isCommandPaletteOpen}
-                onClose={() => setIsCommandPaletteOpen(false)}
+                onClose={closeCommandPalette}
                 tools={typedToolsData.tools}
                 onShowDetails={handleShowDetails}
                 onSetViewMode={setViewMode}
