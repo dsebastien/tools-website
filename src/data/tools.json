@@ -342,9 +342,9 @@
         },
         {
             "id": "free-pkm-tools-database",
-            "name": "Free Tools for Thought Database",
-            "description": "Discover the Ultimate Database of ~300 note-taking and Personal Knowledge Management Tools.",
-            "labels": ["free", "pkm", "tools", "database", "knowledge-management"],
+            "name": "Free PKM Library vault",
+            "description": "My PKM Library as a small Obsidian vault: tools, people, books and lists of links, in notes that you can edit. The tables to sort and filter them are already there.",
+            "labels": ["free", "pkm", "library", "obsidian", "knowledge-management"],
             "category": "Free Resources",
             "url": "https://www.dsebastien.net/free-pkm-tools-database",
             "free": true,
