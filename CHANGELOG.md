@@ -1,3 +1,8 @@
+## [3.17.1](https://github.com/dsebastien/tools-website/compare/3.17.0...3.17.1) (2026-12-16)
+
+### Bug Fixes
+
+* **build:** bundle the production build of React ([7d38131](https://github.com/dsebastien/tools-website/commit/7d38131a39a9fe8e0726eb7ded292eaa11e715fa))
 ## [3.17.0](https://github.com/dsebastien/tools-website/compare/3.16.0...3.17.0) (2026-12-16)
 
 ### Features
