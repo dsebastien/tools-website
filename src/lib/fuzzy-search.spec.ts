@@ -76,18 +76,32 @@ describe('fuzzySearch and the position of a match', () => {
         }
     })
 
-    test('a late match stays above an early match in a field of lower weight', () => {
+    test('a near miss counts only where a penalty with no limit keeps it above 0', () => {
+        const nearMissAt = (start: number) => textWithMatchAt(start).replace('token', 'toxen')
+        const search = (text: string) => simpleFuzzySearch([text], 'own token', (item) => item)
+        expect(search(nearMissAt(9))).toHaveLength(1)
+        expect(search(nearMissAt(402))).toEqual([])
+        // The same field with the real query still matches
+        expect(search(textWithMatchAt(402))).toHaveLength(1)
+    })
+
+    test('a late match stays above a match in a field of lower weight that does not start it (same field length)', () => {
         type Field = 'primary' | 'secondary'
         const config: FuzzySearchConfig<Field> = {
             fields: { primary: { weight: 3 }, secondary: { weight: 2 } }
         }
-        const items = [
-            { id: 'secondary', primary: 'zz', secondary: textWithMatchAt(3) },
-            { id: 'primary', primary: textWithMatchAt(300), secondary: 'zz' }
-        ]
-        const ids = fuzzySearch(items, 'own token', config, (item, field) => item[field]).map(
-            (item) => item.id
-        )
-        expect(ids).toEqual(['primary', 'secondary'])
+        const idsFor = (secondaryStart: number) =>
+            fuzzySearch(
+                [
+                    { id: 'secondary', primary: 'zz', secondary: textWithMatchAt(secondaryStart) },
+                    { id: 'primary', primary: textWithMatchAt(300), secondary: 'zz' }
+                ],
+                'own token',
+                config,
+                (item, field) => item[field]
+            ).map((item) => item.id)
+        expect(idsFor(3)).toEqual(['primary', 'secondary'])
+        // At the start of its field the lower field gets 50 more points and ranks first
+        expect(idsFor(0)).toEqual(['secondary', 'primary'])
     })
 })
