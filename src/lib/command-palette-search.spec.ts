@@ -456,6 +456,52 @@ describe('buildPaletteResults on the real data', () => {
         expect(ids).toContain('tool-obsidian-starter-kit')
     })
 
+    test('"own token" finds GitHub Radar (end of its description)', () => {
+        const ids = buildPaletteResults('own token', data.tools, data.categories).items.map(
+            (item) => item.id
+        )
+        expect(ids).toContain('tool-github-radar')
+    })
+
+    /**
+     * The last three words of a text as a phrase, without the final full stop.
+     * Null for a text of fewer than three words, or when a word holds a character
+     * that the search splits on (anything but a letter or a digit).
+     */
+    const lastThreeWords = (text: string): string | null => {
+        const words = text
+            .trim()
+            .replace(/[.!?]+$/, '')
+            .split(' ')
+        if (words.length < 3) return null
+        const phrase = words.slice(-3)
+        if (phrase.some((word) => !/^[a-zA-Z0-9]+$/.test(word))) return null
+        return phrase.join(' ')
+    }
+
+    const phraseCases = data.tools.flatMap((tool) =>
+        [[tool.name], [tool.description], tool.labels, tool.technologies].flatMap((values) =>
+            values.flatMap((value) => {
+                const phrase = lastThreeWords(value)
+                return phrase ? [[tool.id, phrase] as const] : []
+            })
+        )
+    )
+
+    test('the phrase cases cover many tools and fields', () => {
+        expect(phraseCases.length).toBeGreaterThanOrEqual(100)
+    })
+
+    test.each(phraseCases)(
+        'the tool %p is found by the last words of a field: %p',
+        (id, phrase) => {
+            const ids = buildPaletteResults(phrase, data.tools, data.categories).items.map(
+                (item) => item.id
+            )
+            expect(ids).toContain(`tool-${id}`)
+        }
+    )
+
     test.each(data.tools.map((tool) => [tool.name, tool.id] as const))(
         'the title %p lists its tool first',
         (name, id) => {
