@@ -1,3 +1,8 @@
+## [3.18.0](https://github.com/dsebastien/tools-website/compare/3.17.3...3.18.0) (2026-12-17)
+
+### Features
+
+* **tools:** add the Trudvang Legends Companion under a new games category ([8518190](https://github.com/dsebastien/tools-website/commit/851819020e1057f9a7ea5a487f9bbc898683507b))
 ## [3.17.3](https://github.com/dsebastien/tools-website/compare/3.17.2...3.17.3) (2026-12-17)
 
 ### Bug Fixes
