@@ -55,6 +55,27 @@ const fuzzyMatcher = new uFuzzy({
     intraSplit: '[a-zA-Z][0-9]|[0-9][a-zA-Z]|[a-z][A-Z]'
 })
 
+/** Matches that start before this character lose 2 points per character */
+const LINEAR_PENALTY_END = 50
+
+/**
+ * Limit of the penalty for the position of a match: one step of field weight (100 points).
+ * So a late match never falls below the same kind of match in a field of lower weight.
+ */
+const MAX_POSITION_PENALTY = 100
+
+/**
+ * Points lost by a match that does not start at the beginning of its field.
+ * 2 points per character for the first 50 characters (at most 98 points). After that the
+ * penalty still grows, so an earlier match keeps ranking first, but it stays below the limit.
+ */
+function positionPenalty(matchStart: number): number {
+    if (matchStart < LINEAR_PENALTY_END) {
+        return matchStart * 2
+    }
+    return MAX_POSITION_PENALTY - LINEAR_PENALTY_END / matchStart
+}
+
 /**
  * Check if query characters appear in order in the text (subsequence match)
  * This is a fallback for when uFuzzy doesn't match
@@ -142,6 +163,8 @@ export function fuzzySearch<T, TFields extends string>(
 
     // Process each item
     for (const item of items) {
+        // Whether a field matches does not depend on the score
+        let matched = false
         let bestScore = 0
 
         // Check each field for matches
@@ -171,6 +194,7 @@ export function fuzzySearch<T, TFields extends string>(
                     const info = fuzzyMatcher.info(idxs, haystack, trimmedQuery)
 
                     if (info) {
+                        matched = true
                         // Calculate score based on:
                         // 1. Field weight
                         // 2. Match quality (start position, gaps, etc.)
@@ -181,11 +205,11 @@ export function fuzzySearch<T, TFields extends string>(
                         // Base score from field weight
                         score = fieldWeight * 100
 
-                        // Bonus for matches at the start
+                        // Bonus for matches at the start, a limited penalty for later matches
                         if (matchStart === 0) {
                             score += 50
                         } else {
-                            score -= matchStart * 2
+                            score -= positionPenalty(matchStart)
                         }
 
                         // Bonus for good length match
@@ -203,6 +227,7 @@ export function fuzzySearch<T, TFields extends string>(
                     // Fallback: check for subsequence match (e.g., "obsk" in "obsidian starter kit")
                     const subScore = subsequenceScore(normalizedValue, trimmedQuery)
                     if (subScore > 0) {
+                        matched = true
                         // Apply field weight but at lower priority than uFuzzy matches
                         score = fieldWeight * 50 + subScore
                     }
@@ -212,8 +237,8 @@ export function fuzzySearch<T, TFields extends string>(
             }
         }
 
-        // Only include items with a match
-        if (bestScore > 0) {
+        // Only include items with a match, wherever it starts
+        if (matched) {
             scoredResults.push({ item, score: bestScore })
         }
     }
