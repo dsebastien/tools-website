@@ -435,6 +435,14 @@ describe('buildPaletteResults on the real data', () => {
         }
     )
 
+    test('an apostrophe in a title does not weaken its rank', () => {
+        const tools = [makeTool('guide', "Free Beginner's Guide to Obsidian")]
+        for (const query of ['beginners guide', "beginner's guide"]) {
+            const results = buildPaletteResults(query, tools, ['Beginners Guide'])
+            expect(results.items[0]?.title).toBe("Free Beginner's Guide to Obsidian")
+        }
+    })
+
     test('"switch to list" lists the action first, so Enter runs it', () => {
         const results = buildPaletteResults('switch to list', data.tools, data.categories)
         expect(results.items[0]?.id).toBe('action-list')
