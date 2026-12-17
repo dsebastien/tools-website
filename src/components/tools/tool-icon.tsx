@@ -141,6 +141,7 @@ const categoryFallbacks: Record<string, string> = {
     'CLI Tools': '⌨️',
     'Courses': '🎓',
     'Free Resources': '🎁',
+    'Games': '🎲',
     'Obsidian': '💎',
     'Open Source': '💻',
     'Platforms': '🌐',

@@ -1039,6 +1039,27 @@
             "featured": false,
             "status": "beta",
             "icon": "FaWhatsapp"
+        },
+        {
+            "id": "trudvang-legends-companion",
+            "name": "Trudvang Legends Companion",
+            "description": "A free companion app for the Trudvang Legends board game by CMON (not affiliated). It keeps your campaigns, gives the exact odds of each rune draw and of passing a test, and plays combat like the rulebook. Your data stays in your browser, and the app installs on a phone to work offline.",
+            "labels": [
+                "board-games",
+                "trudvang-legends",
+                "companion",
+                "local-first",
+                "pwa",
+                "free"
+            ],
+            "category": "Games",
+            "url": "https://dsebastien.github.io/trudvang-legends-companion/",
+            "free": true,
+            "sourceCodeUrl": "https://github.com/dsebastien/trudvang-legends-companion",
+            "technologies": ["React", "TypeScript", "Vite"],
+            "featured": false,
+            "status": "active",
+            "icon": "https://dsebastien.github.io/trudvang-legends-companion/favicon.svg"
         }
     ],
     "categories": [
@@ -1047,6 +1068,7 @@
         "CLI Tools",
         "Courses",
         "Free Resources",
+        "Games",
         "Obsidian",
         "Open Source",
         "Platforms",
