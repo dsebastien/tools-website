@@ -153,10 +153,11 @@ const rankText = (title: string, query: string): number => {
     return 3
 }
 
-/** Lower case, with each run of spaces and punctuation as one space */
+/** Lower case, no apostrophes, with each run of spaces and punctuation as one space */
 const normalize = (text: string): string =>
     text
         .toLowerCase()
+        .replace(/['\u2019]/g, '')
         .replace(/[^\p{L}\p{N}]+/gu, ' ')
         .trim()
 
