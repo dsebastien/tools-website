@@ -1,3 +1,9 @@
+## [3.17.3](https://github.com/dsebastien/tools-website/compare/3.17.2...3.17.3) (2026-12-17)
+
+### Bug Fixes
+
+* **ui:** keep the title rank of palette items with an apostrophe ([92e2350](https://github.com/dsebastien/tools-website/commit/92e235061b05ebbc9d34d1d3519d97d45885fb91))
+* **ui:** make the command palette search stricter and list the best match first ([181e02b](https://github.com/dsebastien/tools-website/commit/181e02bc488a3f246abf043d67ff533cd7072ea9)), closes [#6](https://github.com/dsebastien/tools-website/issues/6)
 ## [3.17.2](https://github.com/dsebastien/tools-website/compare/3.17.1...3.17.2) (2026-12-16)
 
 ### Bug Fixes
