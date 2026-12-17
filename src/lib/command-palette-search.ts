@@ -136,30 +136,71 @@ const getFieldValue = (item: PaletteItem, field: PaletteSearchField): string | s
     }
 }
 
-const search = <T extends PaletteItem>(items: T[], query: string): T[] =>
-    fuzzySearch(items, query, PALETTE_SEARCH_CONFIG, getFieldValue)
-
 /**
- * Rank of a matched tool for a lower-cased query.
- * 0: exact title, 1: title starts with the query, 2: title contains it, 3: any other match.
+ * Only the title matches loosely (typos, letters in order, such as "obsk" for
+ * "Obsidian Starter Kit"). On a long field such as a description, letters in order
+ * match almost any short query, so the other fields need a real substring.
  */
-const rankTool = (item: ToolPaletteItem, query: string): number => {
-    const title = item.title.toLowerCase()
+const FUZZY_FIELDS: readonly PaletteSearchField[] = ['title']
+
+const search = <T extends PaletteItem>(items: T[], query: string): T[] =>
+    fuzzySearch(items, query, PALETTE_SEARCH_CONFIG, getFieldValue, { fuzzyFields: FUZZY_FIELDS })
+
+const rankText = (title: string, query: string): number => {
     if (title === query) return 0
     if (title.startsWith(query)) return 1
     if (title.includes(query)) return 2
     return 3
 }
 
+/** Lower case, with each run of spaces and punctuation as one space */
+const normalize = (text: string): string =>
+    text
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}]+/gu, ' ')
+        .trim()
+
+/**
+ * Rank of a matched item for a lower-cased query.
+ * 0: exact title, 1: title starts with the query, 2: title contains it, 3: any other match.
+ * Spaces and punctuation are also compared loosely, so "filter obsidian" is the exact
+ * title "Filter: Obsidian".
+ */
+const rankItem = (item: PaletteItem, query: string): number => {
+    const rank = rankText(item.title.toLowerCase(), query)
+    const normalizedQuery = normalize(query)
+    if (rank === 0 || !normalizedQuery) return rank
+    return Math.min(rank, rankText(normalize(item.title), normalizedQuery))
+}
+
 const RANK_COUNT = 4
 
-/** Tools that match the query: by rank, and by fuzzy search score inside a rank */
-const matchTools = (tools: readonly Tool[], query: string): ToolPaletteItem[] => {
-    const buckets: ToolPaletteItem[][] = Array.from({ length: RANK_COUNT }, () => [])
-    for (const item of search(getToolItems(tools), query)) {
-        buckets[rankTool(item, query)]!.push(item)
+interface RankedGroup {
+    slug: string
+    label: string
+    items: PaletteItem[]
+    /** Best rank of the items; RANK_COUNT for an empty group */
+    bestRank: number
+}
+
+/** Items that match the query: by rank, and by fuzzy search score inside a rank */
+const matchGroup = (
+    slug: string,
+    label: string,
+    items: PaletteItem[],
+    query: string
+): RankedGroup => {
+    const buckets: PaletteItem[][] = Array.from({ length: RANK_COUNT }, () => [])
+    for (const item of search(items, query)) {
+        buckets[rankItem(item, query)]!.push(item)
     }
-    return buckets.flat()
+    const bestRank = buckets.findIndex((bucket) => bucket.length > 0)
+    return {
+        slug,
+        label,
+        items: buckets.flat(),
+        bestRank: bestRank === -1 ? RANK_COUNT : bestRank
+    }
 }
 
 const appendGroup = (
@@ -189,6 +230,10 @@ const appendGroup = (
  * An empty or blank query lists every tool, the actions and the category filters.
  * A query keeps the commands that the fuzzy search matches (tool name, description,
  * labels and technologies; title and subtitle of the actions and category filters).
+ * Only the title matches loosely; the other fields need the query as a substring.
+ * Inside a group the items are ordered by rank, then by fuzzy search score. The groups
+ * are ordered by the best rank of their items; with an equal best rank the order is
+ * tools, actions, category filters. So the first item, which Enter runs, is the best match.
  */
 export function buildPaletteResults(
     query: string,
@@ -206,8 +251,15 @@ export function buildPaletteResults(
         return results
     }
 
-    appendGroup(results, 'tools', 'Tools', matchTools(tools, lowerQuery))
-    appendGroup(results, 'actions', 'Actions', search(ACTION_ITEMS, lowerQuery))
-    appendGroup(results, 'categories', 'Filter by Category', search(categoryItems, lowerQuery))
+    const groups = [
+        matchGroup('tools', 'Tools', getToolItems(tools), lowerQuery),
+        matchGroup('actions', 'Actions', ACTION_ITEMS, lowerQuery),
+        matchGroup('categories', 'Filter by Category', categoryItems, lowerQuery)
+    ]
+    // A stable sort: an equal best rank keeps the order above
+    groups.sort((a, b) => a.bestRank - b.bestRank)
+    for (const group of groups) {
+        appendGroup(results, group.slug, group.label, group.items)
+    }
     return results
 }

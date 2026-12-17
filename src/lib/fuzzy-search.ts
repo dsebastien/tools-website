@@ -31,9 +31,15 @@ export interface FuzzySearchResult<T> {
 /**
  * Options for the fuzzy search function
  */
-export interface FuzzySearchOptions {
+export interface FuzzySearchOptions<TFields extends string = string> {
     /** Maximum number of results to return (default: unlimited) */
     limit?: number
+    /**
+     * Fields where a fuzzy match counts (typos, letters in order).
+     * On the other fields only a real substring match counts.
+     * Default: every field.
+     */
+    fuzzyFields?: readonly TFields[]
 }
 
 // Create a single uFuzzy instance with lenient settings for fuzzy matching
@@ -122,7 +128,7 @@ export function fuzzySearch<T, TFields extends string>(
     query: string,
     config: FuzzySearchConfig<TFields>,
     getFieldValue: (item: T, field: TFields) => string | string[] | null | undefined,
-    options?: FuzzySearchOptions
+    options?: FuzzySearchOptions<TFields>
 ): T[] {
     const trimmedQuery = query.trim().toLowerCase()
 
@@ -142,6 +148,7 @@ export function fuzzySearch<T, TFields extends string>(
         for (const field of fields) {
             const rawValue = getFieldValue(item, field)
             const fieldWeight = config.fields[field].weight
+            const substringOnly = options?.fuzzyFields?.includes(field) === false
 
             // Handle array values (e.g., tags)
             const values: string[] = Array.isArray(rawValue) ? rawValue : rawValue ? [rawValue] : []
@@ -150,6 +157,8 @@ export function fuzzySearch<T, TFields extends string>(
                 if (!value) continue
 
                 const normalizedValue = value.toLowerCase()
+
+                if (substringOnly && !normalizedValue.includes(trimmedQuery)) continue
 
                 // Use uFuzzy to search
                 const haystack = [normalizedValue]
