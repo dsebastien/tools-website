@@ -1,3 +1,9 @@
+## [3.18.1](https://github.com/dsebastien/tools-website/compare/3.18.0...3.18.1) (2026-12-17)
+
+### Bug Fixes
+
+* **website:** add only real matches when a match starts late ([326fefc](https://github.com/dsebastien/tools-website/commit/326fefc0452b84a6f566fbd4fed6b32bad200558))
+* **website:** find a search match that starts late in a long field ([ae10676](https://github.com/dsebastien/tools-website/commit/ae106763c8b378213f0966b09985ddb794d3cdf3)), closes [#8](https://github.com/dsebastien/tools-website/issues/8)
 ## [3.18.0](https://github.com/dsebastien/tools-website/compare/3.17.3...3.18.0) (2026-12-17)
 
 ### Features
