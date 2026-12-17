@@ -17,24 +17,25 @@ const valuesOf = (tool: Tool, field: Field): string[] => {
 const idsOf = (query: string) => searchTools(data.tools, query).map((tool) => tool.id)
 
 /**
- * The last three words of a text as a phrase, without the final full stop.
- * Null for a text of fewer than three words, or when a word holds a character
- * that the search splits on (anything but a letter or a digit).
+ * The last three words of a text as a phrase, without a final ".", "!" or "?".
+ * Null for a text of fewer than three words.
  */
 const lastThreeWords = (text: string): string | null => {
     const words = text
         .trim()
-        .replace(/[.!?]+$/, '')
+        .replace(/[.!?]$/, '')
         .split(' ')
     if (words.length < 3) return null
-    const phrase = words.slice(-3)
-    if (phrase.some((word) => !/^[a-zA-Z0-9]+$/.test(word))) return null
-    return phrase.join(' ')
+    return words.slice(-3).join(' ')
 }
 
 describe('searchTools on the real data', () => {
     test('"own token" finds GitHub Radar (end of its description)', () => {
         expect(idsOf('own token')).toContain('github-radar')
+    })
+
+    test('"notion" does not find GitHub Radar (only a near miss: "attention f")', () => {
+        expect(idsOf('notion')).not.toContain('github-radar')
     })
 
     const phraseCases = data.tools.flatMap((tool) =>
@@ -47,7 +48,7 @@ describe('searchTools on the real data', () => {
     )
 
     test('the phrase cases cover many tools and fields', () => {
-        expect(phraseCases.length).toBeGreaterThanOrEqual(100)
+        expect(phraseCases.length).toBeGreaterThanOrEqual(115)
     })
 
     test.each(phraseCases)(
@@ -60,7 +61,8 @@ describe('searchTools on the real data', () => {
 
 /**
  * The search of release 3.18.0, before the position penalty got a limit.
- * It is the reference for the order of results when every match starts early.
+ * It is the reference for the order of results when every match starts early, and for the
+ * result set: the new search adds only the tools that contain the query.
  */
 const legacyMatcher = new uFuzzy({
     interIns: 50,
@@ -168,4 +170,63 @@ describe('searchTools keeps the order of early matches', () => {
         expect(ids.length).toBeGreaterThan(0)
         expect(idsOf(query)).toEqual(ids)
     })
+})
+
+describe('searchTools adds only real matches', () => {
+    /** Words of 3 letters or more, word pairs and word triples of every searched field */
+    const queries = new Set<string>()
+    for (const tool of data.tools) {
+        for (const field of FIELDS) {
+            for (const value of valuesOf(tool, field)) {
+                const words = value
+                    .toLowerCase()
+                    .split(/[^a-z0-9]+/)
+                    .filter(Boolean)
+                words.forEach((word, i) => {
+                    if (word.length >= 3) queries.add(word)
+                    if (i + 1 < words.length) queries.add(words.slice(i, i + 2).join(' '))
+                    if (i + 2 < words.length) queries.add(words.slice(i, i + 3).join(' '))
+                })
+            }
+        }
+    }
+
+    /** Tools with the query as a substring of a searched field */
+    const substringIds = (query: string): string[] =>
+        data.tools
+            .filter((tool) =>
+                FIELDS.some((field) =>
+                    valuesOf(tool, field).some((value) => value.toLowerCase().includes(query))
+                )
+            )
+            .map((tool) => tool.id)
+
+    // The full set takes about 90 seconds (multi-word queries are slow), so the test runs
+    // on 1 query in 10 and on the near misses that the review found
+    const SAMPLE_STEP = 10
+    const sample = [
+        ...[...queries].sort().filter((_, i) => i % SAMPLE_STEP === 0),
+        'notion',
+        'master',
+        'templates',
+        'own token',
+        'browser'
+    ]
+
+    test('the query set is large', () => {
+        expect(queries.size).toBeGreaterThanOrEqual(3000)
+        expect(sample.length).toBeGreaterThanOrEqual(300)
+    })
+
+    test('for each query: the result set of 3.18.0 plus the substring matches', () => {
+        const wrong: string[] = []
+        for (const query of sample) {
+            const expected = new Set([...legacySearch(query).ids, ...substringIds(query)])
+            const actual = new Set(idsOf(query))
+            if (actual.size !== expected.size || [...actual].some((id) => !expected.has(id))) {
+                wrong.push(query)
+            }
+        }
+        expect(wrong).toEqual([])
+    }, 60_000)
 })

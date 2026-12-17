@@ -60,7 +60,11 @@ const LINEAR_PENALTY_END = 50
 
 /**
  * Limit of the penalty for the position of a match: one step of field weight (100 points).
- * So a late match never falls below the same kind of match in a field of lower weight.
+ * The penalty stays below it, so its position alone never costs a late match more than the
+ * weight gap to the next lower field. The other points still count: a match at the start of
+ * its field gets 50 more, and a shorter field gets up to 30 more for its length ratio. So a
+ * late match stays above a match of the same kind and in a field of the same length in the
+ * next lower field only when that match does not start its field.
  */
 const MAX_POSITION_PENALTY = 100
 
@@ -68,6 +72,10 @@ const MAX_POSITION_PENALTY = 100
  * Points lost by a match that does not start at the beginning of its field.
  * 2 points per character for the first 50 characters (at most 98 points). After that the
  * penalty still grows, so an earlier match keeps ranking first, but it stays below the limit.
+ *
+ * Known limit: from character 50 all positions share one point (a penalty from 99 to 100). So
+ * for two fields of different length, the length ratio can put the later match first.
+ * In fields of equal length the earlier match always ranks first.
  */
 function positionPenalty(matchStart: number): number {
     if (matchStart < LINEAR_PENALTY_END) {
@@ -163,7 +171,7 @@ export function fuzzySearch<T, TFields extends string>(
 
     // Process each item
     for (const item of items) {
-        // Whether a field matches does not depend on the score
+        // Whether a field of the item counts as a match (see fieldMatched below)
         let matched = false
         let bestScore = 0
 
@@ -187,14 +195,16 @@ export function fuzzySearch<T, TFields extends string>(
                 const haystack = [normalizedValue]
                 const idxs = fuzzyMatcher.filter(haystack, trimmedQuery)
 
+                const isSubstring = normalizedValue.includes(trimmedQuery)
                 let score = 0
+                // Whether this field counts as a match (and its score counts)
+                let fieldMatched = false
 
                 if (idxs && idxs.length > 0) {
                     // Get detailed match info for scoring
                     const info = fuzzyMatcher.info(idxs, haystack, trimmedQuery)
 
                     if (info) {
-                        matched = true
                         // Calculate score based on:
                         // 1. Field weight
                         // 2. Match quality (start position, gaps, etc.)
@@ -202,42 +212,46 @@ export function fuzzySearch<T, TFields extends string>(
                         const matchStart = info.start[0] ?? 0
                         const lengthRatio = trimmedQuery.length / normalizedValue.length
 
-                        // Base score from field weight
-                        score = fieldWeight * 100
+                        // Score from field weight, length ratio and exact or substring match
+                        let otherPoints = fieldWeight * 100 + lengthRatio * 30
+                        if (normalizedValue === trimmedQuery) {
+                            otherPoints += 200
+                        } else if (isSubstring) {
+                            otherPoints += 100
+                        }
 
                         // Bonus for matches at the start, a limited penalty for later matches
-                        if (matchStart === 0) {
-                            score += 50
-                        } else {
-                            score -= positionPenalty(matchStart)
-                        }
+                        score =
+                            matchStart === 0
+                                ? otherPoints + 50
+                                : otherPoints - positionPenalty(matchStart)
 
-                        // Bonus for good length match
-                        score += lengthRatio * 30
-
-                        // Exact match bonus
-                        if (normalizedValue === trimmedQuery) {
-                            score += 200
-                        } else if (normalizedValue.includes(trimmedQuery)) {
-                            // Substring match bonus
-                            score += 100
-                        }
+                        // A field that contains the query always matches. A near miss (typo,
+                        // words far apart) matches only where a penalty of 2 points per
+                        // character, with no limit, keeps its score above 0: a near miss
+                        // late in a long field is noise.
+                        const nearMissScore =
+                            matchStart === 0 ? score : otherPoints - matchStart * 2
+                        fieldMatched = isSubstring || nearMissScore > 0
                     }
                 } else {
                     // Fallback: check for subsequence match (e.g., "obsk" in "obsidian starter kit")
                     const subScore = subsequenceScore(normalizedValue, trimmedQuery)
                     if (subScore > 0) {
-                        matched = true
                         // Apply field weight but at lower priority than uFuzzy matches
                         score = fieldWeight * 50 + subScore
+                        fieldMatched = true
                     }
                 }
 
-                bestScore = Math.max(bestScore, score)
+                if (fieldMatched) {
+                    matched = true
+                    bestScore = Math.max(bestScore, score)
+                }
             }
         }
 
-        // Only include items with a match, wherever it starts
+        // Only include items with a match: a substring wherever it starts, or a near miss
         if (matched) {
             scoredResults.push({ item, score: bestScore })
         }

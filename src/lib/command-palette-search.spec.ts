@@ -464,19 +464,16 @@ describe('buildPaletteResults on the real data', () => {
     })
 
     /**
-     * The last three words of a text as a phrase, without the final full stop.
-     * Null for a text of fewer than three words, or when a word holds a character
-     * that the search splits on (anything but a letter or a digit).
+     * The last three words of a text as a phrase, without a final ".", "!" or "?".
+     * Null for a text of fewer than three words.
      */
     const lastThreeWords = (text: string): string | null => {
         const words = text
             .trim()
-            .replace(/[.!?]+$/, '')
+            .replace(/[.!?]$/, '')
             .split(' ')
         if (words.length < 3) return null
-        const phrase = words.slice(-3)
-        if (phrase.some((word) => !/^[a-zA-Z0-9]+$/.test(word))) return null
-        return phrase.join(' ')
+        return words.slice(-3).join(' ')
     }
 
     const phraseCases = data.tools.flatMap((tool) =>
@@ -489,7 +486,7 @@ describe('buildPaletteResults on the real data', () => {
     )
 
     test('the phrase cases cover many tools and fields', () => {
-        expect(phraseCases.length).toBeGreaterThanOrEqual(100)
+        expect(phraseCases.length).toBeGreaterThanOrEqual(115)
     })
 
     test.each(phraseCases)(
