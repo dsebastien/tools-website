@@ -354,6 +354,21 @@
             "icon": "FaDatabase"
         },
         {
+            "id": "ai-ready-starter",
+            "name": "AI Ready Starter",
+            "description": "Your AI interviews you, designs your note types with you, and writes the rules of your vault in one file, `VAULT.md`. It builds the folders, templates and Bases views, and reads those rules before it writes anything. Then it builds LLM wikis on the topics you choose, from the sources you give it, and helps you turn the best articles into your own notes. Free and open source, for a new vault or the one you already have.",
+            "labels": ["free", "obsidian", "ai", "ai-assistants", "llms", "second-brain"],
+            "category": "Free Resources",
+            "url": "https://www.dsebastien.net/free-ai-ready-starter/",
+            "free": true,
+            "license": "MIT",
+            "sourceCodeUrl": "https://github.com/dsebastien/ai-ready-starter",
+            "technologies": ["Obsidian"],
+            "featured": false,
+            "status": "active",
+            "icon": "FaRobot"
+        },
+        {
             "id": "pkm-reddit-community",
             "name": "PKM Reddit Community",
             "description": "The Reddit community for personal knowledge management discussions, tips, and tool recommendations.",
