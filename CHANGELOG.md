@@ -1,3 +1,8 @@
+## [3.19.0](https://github.com/dsebastien/tools-website/compare/3.18.1...3.19.0) (2026-12-18)
+
+### Features
+
+* **tools:** add the AI Ready Starter to the free resources ([dfa2b2a](https://github.com/dsebastien/tools-website/commit/dfa2b2a863afd9d35cef346632a465f9d96ef700))
 ## [3.18.1](https://github.com/dsebastien/tools-website/compare/3.18.0...3.18.1) (2026-12-17)
 
 ### Bug Fixes
