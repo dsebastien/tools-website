@@ -1,3 +1,8 @@
+## [3.21.0](https://github.com/dsebastien/tools-website/compare/3.20.0...3.21.0) (2026-12-26)
+
+### Features
+
+* **tools:** add TypedMark and its systems marketplace ([bde854d](https://github.com/dsebastien/tools-website/commit/bde854d73be784d6f0083e817c1d81d25a8684ec))
 ## [3.20.0](https://github.com/dsebastien/tools-website/compare/3.19.1...3.20.0) (2026-12-26)
 
 ### Features
