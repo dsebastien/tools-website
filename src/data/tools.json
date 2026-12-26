@@ -1041,6 +1041,30 @@
             "icon": "FaHandshake"
         },
         {
+            "id": "ai-session-replay",
+            "name": "AI Session Replay",
+            "description": "A Windows app that keeps your AI coding sessions in one local library. Search and replay sessions from Claude Code, Codex CLI, GitHub Copilot CLI and VS Code Copilot Chat, present them full screen, or export them as MP4 videos. Early version, to build from source.",
+            "labels": [
+                "ai",
+                "claude",
+                "codex",
+                "copilot",
+                "session-replay",
+                "windows",
+                "local-first",
+                "video"
+            ],
+            "category": "AI Tools",
+            "url": "https://github.com/dsebastien/ai-session-replay",
+            "free": true,
+            "license": "MIT",
+            "sourceCodeUrl": "https://github.com/dsebastien/ai-session-replay",
+            "technologies": ["Rust", "Tauri", "React", "TypeScript", "SQLite", "Remotion"],
+            "featured": false,
+            "status": "beta",
+            "icon": "FaHistory"
+        },
+        {
             "id": "whatsapp-claude-agent",
             "name": "WhatsApp Claude Agent (CLI)",
             "description": "Bridge WhatsApp with Claude Code. Interact with your files, run commands, and get AI assistance directly from WhatsApp messages.",
