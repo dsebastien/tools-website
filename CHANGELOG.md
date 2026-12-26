@@ -1,3 +1,8 @@
+## [3.19.1](https://github.com/dsebastien/tools-website/compare/3.19.0...3.19.1) (2026-12-26)
+
+### Bug Fixes
+
+* **tools:** link Obsidian Expander to its documentation on GitHub Pages ([435b922](https://github.com/dsebastien/tools-website/commit/435b9225f17642e0a52f09bd78d586daa2f6f83d))
 ## [3.19.0](https://github.com/dsebastien/tools-website/compare/3.18.1...3.19.0) (2026-12-18)
 
 ### Features
