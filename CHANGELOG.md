@@ -1,3 +1,8 @@
+## [3.20.0](https://github.com/dsebastien/tools-website/compare/3.19.1...3.20.0) (2026-12-26)
+
+### Features
+
+* **tools:** add AI Session Replay ([817ccd4](https://github.com/dsebastien/tools-website/commit/817ccd4bae8308714062ad3097dffc007651aebb))
 ## [3.19.1](https://github.com/dsebastien/tools-website/compare/3.19.0...3.19.1) (2026-12-26)
 
 ### Bug Fixes
