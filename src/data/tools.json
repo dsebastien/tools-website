@@ -881,6 +881,53 @@
             "icon": "SiObsidian"
         },
         {
+            "id": "typedmark",
+            "name": "TypedMark",
+            "description": "An open specification for typed Markdown notes. You describe each type of note in a plain Markdown file (where it lives, how it's named, which fields it has), so that people, tools and AI assistants can read the same rules and check your notes against them. This is an early version: the format can still change, and the reference tooling runs on the command line, so it's mostly for developers.",
+            "labels": [
+                "markdown",
+                "specification",
+                "note-types",
+                "pkm",
+                "obsidian",
+                "ai",
+                "open-source"
+            ],
+            "category": "Open Source",
+            "url": "https://developassion.github.io/TypedMarkSpecification/",
+            "free": true,
+            "license": "MIT",
+            "sourceCodeUrl": "https://github.com/DeveloPassion/TypedMarkSpecification",
+            "docsUrl": "https://developassion.github.io/TypedMarkSpecification/getting-started.html",
+            "technologies": ["Markdown", "YAML", "JSON Schema", "TypeScript"],
+            "featured": false,
+            "status": "beta",
+            "icon": "FaFileAlt"
+        },
+        {
+            "id": "typedmark-systems-marketplace",
+            "name": "TypedMark Systems Marketplace",
+            "description": "A free catalog of ready-made TypedMark note systems, all in plain Markdown. Look inside a system to see its note types, templates, views and sample notes, then download it and start writing in the editor you like, or copy the commands that combine several systems into one collection. This is an early version with only a few systems, including one for meetings and one for goals, projects and tasks.",
+            "labels": [
+                "markdown",
+                "typedmark",
+                "templates",
+                "note-types",
+                "pkm",
+                "productivity",
+                "open-source"
+            ],
+            "category": "Open Source",
+            "url": "https://developassion.github.io/TypedMarkSystemsMarketplace/",
+            "free": true,
+            "license": "MIT",
+            "sourceCodeUrl": "https://github.com/DeveloPassion/TypedMarkSystemsMarketplace",
+            "technologies": ["Markdown", "Astro", "TypeScript"],
+            "featured": false,
+            "status": "beta",
+            "icon": "https://developassion.github.io/TypedMarkSystemsMarketplace/favicon.svg"
+        },
+        {
             "id": "music-notation",
             "name": "Music Notation",
             "description": "Open-source library that turns small text blocks into guitar chord diagrams, piano keyboards, fretboards and ChordPro chord charts, drawn as SVG. Works in Obsidian, on Obsidian Publish and on any web page.",
