@@ -1049,6 +1049,20 @@
             "icon": "FaEnvelope"
         },
         {
+            "id": "notes-website-mcp-server",
+            "name": "Notes Website MCP Server",
+            "description": "Your AI assistant can search and read my public notes through this server: more than 21,000 linked notes. It can find a note, read it, and follow the links from one note to the next. It's free and read-only, and it needs no key and no account.",
+            "labels": ["mcp", "ai", "notes", "digital-garden", "pkm", "knowledge", "free"],
+            "category": "AI Tools",
+            "url": "https://notes.dsebastien.net/30+Areas/33+Permanent+notes/33.02+Content/Notes+Website+MCP+Server",
+            "free": true,
+            "sourceCodeUrl": "https://github.com/dsebastien/dsebastien-website",
+            "technologies": ["MCP", "TypeScript", "Cloudflare Workers"],
+            "featured": false,
+            "status": "active",
+            "icon": "FaRobot"
+        },
+        {
             "id": "dsebastien-notes",
             "name": "dSebastien Public Notes",
             "description": "My public notes and digital garden. A collection of interconnected notes on various topics.",
