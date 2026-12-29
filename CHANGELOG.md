@@ -1,3 +1,8 @@
+## [3.22.0](https://github.com/dsebastien/tools-website/compare/3.21.0...3.22.0) (2026-12-29)
+
+### Features
+
+* **tools:** add the MCP server of the public notes ([fbc6a8a](https://github.com/dsebastien/tools-website/commit/fbc6a8ac0a7e2ef1503cebda05559cf69960b43d))
 ## [3.21.0](https://github.com/dsebastien/tools-website/compare/3.20.0...3.21.0) (2026-12-26)
 
 ### Features
